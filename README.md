@@ -15,18 +15,18 @@ It's free, needs no account, and your videos stay on your phone.
 3. Open it from the new icon. Do this before your first swing, because the Home Screen app keeps its own history.
 4. To use it without internet, go to **Help** and tap **Put the app on this phone** (about 45 MB).
 
-It has been tested in Chromium at phone size, but not yet on a real iPhone or an Android phone.
+It has been tested at phone size in Chromium and in WebKit, the engine behind Safari, but not yet on a real iPhone or an Android phone.
 
 ## Use it
 
 1. Choose your club: **Iron**, or **Driver or wood**.
 2. Tap **Film my swing** and put the phone in one of the two places below. When the app says it can see you, swing. You can also tap **Upload a video**.
-3. Wait while it reads the swing. An uploaded video can take a minute or two.
+3. Wait while it reads the swing. A short video takes well under a minute on a computer; a long one takes longer.
 4. Watch the explanation, then practise the fix or film again.
 
 <img src="docs/where-to-put-the-phone.png" width="440" alt="Seen from above. Front: the phone is in front of you, at your chest. Side: the phone is behind you, looking where the ball will go.">
 
-Keep the phone upright, at hand height and about 3 metres away, with your whole body and the club in the picture. Bright light helps, and so does slow motion for videos you upload.
+Keep the phone upright, at hand height and about 3 metres away, with your whole body and the club in the picture. Bright light helps, and so does slow motion for videos you upload. To judge your rhythm it needs 60 pictures a second: on an iPhone, choose **Settings > Camera > Record Video > 1080p HD at 60 fps**.
 
 **What the colours mean:** red is a clear mistake, yellow is a possible one, and green is right or the correct position.
 

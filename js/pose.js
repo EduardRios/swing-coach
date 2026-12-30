@@ -1,7 +1,7 @@
 // Loads the body tracker. Everything runs on the phone; video is never sent anywhere.
 import { FilesetResolver, PoseLandmarker } from '../vendor/vision_bundle.mjs';
 
-let files, tracker, model = 'full', clock = 0;
+let files, tracker, loading, model = 'full', clock = 0;
 
 async function make(delegate) {
   files ||= await FilesetResolver.forVisionTasks('vendor/wasm');
@@ -10,9 +10,10 @@ async function make(delegate) {
     runningMode: 'VIDEO', numPoses: 1,
   });
 }
-export async function loadTracker() {
-  if (tracker) return;
+export const loadTracker = () => loading ||= start().catch(e => { loading = null; throw e; }); // called early, while you still choose a video, so it is ready in time
+async function start() {
   try { tracker = await make('GPU'); } catch (e) { console.warn('GPU tracking unavailable, using CPU', e); tracker = await make('CPU'); }
+  const c = document.createElement('canvas'); c.width = 480; c.height = 854; c.getContext('2d').fillRect(0, 0, 480, 854); track(c, 1); // the first picture is always slow
 }
 export async function useLighterModel() { // for phones that cannot keep up
   if (model === 'lite') return;

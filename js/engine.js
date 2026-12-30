@@ -7,7 +7,7 @@ import { readAgain, WAYS } from './reads.js';
 import { yourPose } from './compare.js';
 import { allSwings, saveSwing, updateSwing, framesOf, readsOf } from './store.js';
 
-export const VERSION = 5; // raise this when the coaching changes. Every saved swing is judged again from its body points, also when its video is gone.
+export const VERSION = 6; // raise this when the coaching changes. Every saved swing is judged again from its body points, also when its video is gone.
 export let swings = [];
 const nap = ms => new Promise(r => setTimeout(r, ms)), middle = a => a.sort((x, y) => x - y)[a.length >> 1];
 
@@ -33,7 +33,7 @@ export async function readSwing(clip, { source, club, who, session, onStage = ()
   const s = { id: Math.max(Date.now(), (swings.at(-1)?.id || 0) + 1), session, source, club, who, w, h, marks, setup, realtime, moved };
   s.shaft = []; s.shaft2 = []; judge(s, frames, reads);
   if (!moved) { onStage('club', 0); await nap(20); // the club is looked for twice as well: around the merged body and around the first reading
-    const look = async lms => tidy((await findClub(frames, frames.map((f, i) => { const { club: _, ...x } = f; return yourPose(s, { ...x, lm: lms ? lms[i] : f.lm }); }), w, h, s)).club, s);
+    let small; const look = async lms => { const r = await findClub(frames, frames.map((f, i) => { const { club: _, ...x } = f; return yourPose(s, { ...x, lm: lms ? lms[i] : f.lm }); }), w, h, s, small); small = r.small; return tidy(r.club, s); };
     s.shaft = await look().catch(e => { console.error(e); return []; }); onStage('club', .5); s.shaft2 = await look(reads[0]).catch(() => []); }
   onStage('judge', 0); judge(s, frames, reads); swings.push(s);
   let saved = true; await saveSwing(s, frames, reads).catch(e => { console.error(e); saved = false; });

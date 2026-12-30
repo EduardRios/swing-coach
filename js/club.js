@@ -104,9 +104,9 @@ function odd(b, pose, i, s) {
   const lo = i < impact - 1 ? -35 : i <= impact + 1 ? -45 : -170, hi = i < impact - 1 ? 150 : i <= impact + 1 ? 80 : 45;
   return Math.max(0, lo - d, d - hi);
 }
-export async function findClub(frames, poses, w, h, s) { // poses: body points in setup pixels
+export async function findClub(frames, poses, w, h, s, small = null) { // poses: body points in setup pixels. small: the grey pictures of an earlier look, so they are made only once
   const { from = 0, finish } = s.marks, to = Math.min(frames.length - 1, finish), T = Math.hypot(...['x', 'y'].map(k => mid(s.setup[11], s.setup[12])[k] - mid(s.setup[23], s.setup[24])[k]));
-  const G = await greys(frames, poses, w, h, T, from, to), B = background(G, poses, from, to), idx = [], E = [];
+  const G = small || await greys(frames, poses, w, h, T, from, to), B = background(G, poses, from, to), idx = [], E = [];
   for (let i = from; i <= to; i++) if (G.g[i] && poses[i]) { if (i % 6 === 0) await new Promise(r => setTimeout(r)); idx.push(i); const far = Array.from({ length: BINS }, (_, b) => odd(b, poses[i], i, s)), e = look(G, B, i, poses[i], far, s.view === 'side'); e.fit = e.score.map((v, b) => Math.min(v, 900) - Math.min(900, far[b] * 12)); e.full = e.score.map((v, b) => v - far[b] * 12); E.push(e); }
   // Best path through all pictures: strong lines, and a club that does not jump around.
   const most = 32, back = []; let cost = E[0].fit.slice();
@@ -126,7 +126,7 @@ export async function findClub(frames, poses, w, h, s) { // poses: body points i
     let rival = 0; for (let q = 0; q < BINS; q++) { const d = Math.abs((q - b + BINS * 1.5) % BINS - BINS / 2); if (d > 5 && (d > 18 || apart(q, .6) > .3)) rival = Math.max(rival, e.full[q]); }
     out[idx[n]] = { a: b * STEP, len: +e.len[b].toFixed(2), off: +e.off[b].toFixed(2), score: Math.round(e.score[b]), fit: Math.round(e.fit[b]), full: Math.round(e.full[b]), rival: Math.round(rival) }; if (n) b = back[n][b];
   }
-  return { club: out, T };
+  return { club: out, T, small: G };
 }
 
 // Keeps only the pictures where the club is clear AND the movement makes sense, then fills tiny gaps.

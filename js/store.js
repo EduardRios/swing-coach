@@ -12,7 +12,12 @@ async function store(name, mode = 'readonly') {
   }
   return db.transaction(name, mode).objectStore(name);
 }
-const get = async (name, id) => done((await store(name)).get(id)), put = async (name, v, id) => done((await store(name, 'readwrite')).put(v, id)), drop = async (name, id) => done((await store(name, 'readwrite')).delete(id));
+// Pictures are stored as plain bytes. Safari can refuse to store pictures as files, for example in a private window. Older swings still have files.
+const raw = async j => j instanceof Blob ? j.arrayBuffer() : j || null, pic = j => j instanceof ArrayBuffer ? new Blob([j], { type: 'image/jpeg' }) : j;
+const each = async (v, f) => Array.isArray(v) ? Promise.all(v.map(f)) : Object.fromEntries(await Promise.all(Object.entries(v).map(async ([k, x]) => [k, await f(x)])));
+const drawn = name => name === 'stills' || name === 'frames';
+const get = async (name, id) => { const v = await done((await store(name)).get(id)); return v && drawn(name) ? each(v, pic) : v; };
+const put = async (name, v, id) => { if (drawn(name)) v = await each(v, raw); return done((await store(name, 'readwrite')).put(v, id)); }, drop = async (name, id) => done((await store(name, 'readwrite')).delete(id));
 
 /* ---------- body points, packed small ---------- */
 const TALL = 33 * 3;

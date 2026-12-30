@@ -42,6 +42,6 @@ export function talk(text) {
 
 let lock; export const awake = { async on() { try { lock = await navigator.wakeLock?.request('screen'); } catch { /* not critical */ } }, off() { lock?.release?.(); lock = null; } };
 export function working(title, steps, note = '', stop = null) { // one line per step, with how far it is
-  show('busy'); $('busy-text').textContent = title; $('busy-note').textContent = note; $('busy-stop').hidden = !stop; $('busy-stop').onclick = stop; $('busy-steps').replaceChildren(...steps.map(x => el('li', '', x, el('b'))));
+  show('busy'); $('busy-view').hidden = true; $('busy-text').textContent = title; $('busy-note').textContent = note; $('busy-stop').hidden = !stop; $('busy-stop').onclick = stop; $('busy-steps').replaceChildren(...steps.map(x => el('li', '', x, el('b'))));
   const to = (k, p) => [...$('busy-steps').children].forEach((x, i) => { x.className = i < k ? 'done' : i === k ? 'now' : ''; x.lastChild.textContent = i === k && p > 0 && p < 1 ? `${Math.round(p * 100)}%` : ''; }); to(0); return to;
 }

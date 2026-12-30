@@ -13,15 +13,18 @@ import { askToKeep } from './store.js';
 import { practising, openPractice } from './train.js';
 import { sinceLast } from './change.js';
 import { views } from './views.js';
+import { skeleton } from './draw.js';
 
 let live = null, session = 0;
 const club = () => set.get('club', 'iron'), who = () => set.get('who', 'me');
 
 export const clubPick = () => pick([['iron', 'Iron'], ['driver', 'Driver or wood']], club(), v => set.put('club', v), 'Club');
 export function chooser(cls, ...kids) { // opens the phone's own video list
-  const f = el('input'); Object.assign(f, { type: 'file', accept: 'video/*' }); f.onchange = () => { const v = f.files[0]; if (v) { wake(); upload(v); } }; const b = el('label', cls, ...kids, f); f.onclick = wake; return b;
+  const f = el('input'); Object.assign(f, { type: 'file', accept: 'video/*' }); f.onchange = () => { const v = f.files[0]; if (v) { wake(); upload(v); } }; const b = el('label', cls, ...kids, f); f.onclick = () => { wake(); ready(); }; return b;
 }
+const ready = () => { loadTracker().catch(() => {}); }; // a problem is shown when it is really needed
 export function start() { // before the camera opens: where the phone goes
+  ready();
   const close = sheet(el('h2', '', 'Put the phone here'), views(true), el('p', 'ask', 'Who is swinging?'), pick([['me', 'Me'], ['other', 'Someone else']], who(), v => set.put('who', v), 'Who is swinging'), button('btn', [icon(I.cam), 'Start the camera'], () => { close(); film(); }));
 }
 
@@ -61,11 +64,15 @@ export async function film() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; for (const x of [live, practising()]) if (x?.running) { awake.on(); x.start().catch(() => {}); } });
 
 /* ---------- a video you already have ---------- */
+function watching(pic, lm) { // you, with your body followed, while it reads
+  const c = $('busy-view'), x = c.getContext('2d'); if (c.width !== pic.width || c.height !== pic.height) { c.width = pic.width; c.height = pic.height; }
+  x.drawImage(pic, 0, 0); skeleton(x, lm, c.width, c.height); c.hidden = false;
+}
 export async function upload(file) {
   session = Date.now(); askToKeep(); awake.on();
-  let quit = false; const step = working('Reading your swing', ['Find the swing', 'Read your body three times', 'Look for the club', 'Choose the one thing to fix'], 'Keep this page open. It can take a minute or two.', () => { quit = true; go(tab); }), stopped = () => { if (quit) throw new Error('stopped'); };
+  let quit = false; const step = working('Reading your swing', ['Find the swing', 'Read your body three times', 'Look for the club', 'Choose the one thing to fix'], 'Keep this page open. A long video takes longer.', () => { quit = true; go(tab); }), stopped = () => { if (quit) throw new Error('stopped'); };
   try {
-    await loadTracker(); const clips = await readUpload(file, p => { stopped(); step(0, p); }); let s;
+    await loadTracker(); const clips = await readUpload(file, (p, pic, lm) => { stopped(); step(0, p); if (pic) watching(pic, lm); }); let s;
     for (const [k, c] of clips.entries()) { if (clips.length > 1) $('busy-text').textContent = `Reading swing ${k + 1} of ${clips.length}`; const r = await readSwing(c, { source: 'upload', club: club(), who: who(), session, onStage: (n, p) => { stopped(); step({ read: 1, club: 2, judge: 3 }[n], p); } }); s = r.s; stopped(); if (!r.saved) toast('I couldn\'t save this swing. Your phone may be low on storage.'); }
     if (clips.length > 1) { go('swings'); toast(`I found ${count(clips.length, 'swing')}. Tap one to see it.`); } else openSwing(s, () => go(tab));
   } catch (e) { if (quit) return; console.error(e); go(tab); toast(e.message); } finally { awake.off(); }
